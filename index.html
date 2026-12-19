@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitTrack — Контроль калорий и тренировок</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">⚡</div>
+        <div>
+          <h1>FitTrack</h1>
+          <p class="brand-sub">Рекомпозиция • Контроль питания и зала</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="date-switcher" id="dateSwitcher">
+          <button class="icon-btn" id="prevDayBtn" title="Предыдущий день">‹</button>
+          <input type="date" id="dateInput" class="date-input" />
+          <button class="icon-btn" id="nextDayBtn" title="Следующий день">›</button>
+          <button class="chip-btn" id="todayBtn">Сегодня</button>
+        </div>
+        <button class="icon-btn theme-btn" id="themeToggle" title="Переключить тему">☀️</button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab active" data-tab="diary">🍽 Дневник</button>
+      <button class="nav-tab" data-tab="workouts">🏋️ Тренировки</button>
+      <button class="nav-tab" data-tab="progress">📈 Прогресс</button>
+      <button class="nav-tab" data-tab="settings">⚙️ Цели и база</button>
+    </nav>
+
+    <!-- TAB 1: DIARY -->
+    <main class="tab-content active" id="tab-diary">
+      <!-- Hero Summary Grid -->
+      <section class="summary-grid">
+        <!-- Calorie Ring Card -->
+        <div class="card calorie-card">
+          <div class="ring-wrapper">
+            <svg class="progress-ring" viewBox="0 0 180 180">
+              <circle class="ring-bg" cx="90" cy="90" r="76" />
+              <circle class="ring-fill" id="calorieRingFill" cx="90" cy="90" r="76" />
+            </svg>
+            <div class="ring-center">
+              <span class="ring-label" id="calorieStatusLabel">Осталось</span>
+              <span class="ring-value" id="caloriesRemaining">2350</span>
+              <span class="ring-sub"><span id="caloriesConsumed">0</span> / <span id="caloriesGoalDisplay">2350</span> ккал</span>
+            </div>
+          </div>
+
+          <div class="macros-column">
+            <div class="macro-row">
+              <div class="macro-head">
+                <span class="macro-name"><i class="dot dot-p"></i>Белки</span>
+                <span class="macro-nums"><strong id="proteinVal">0</strong> / <span id="proteinGoal">140</span> г</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill fill-p" id="proteinBar"></div></div>
+            </div>
+
+            <div class="macro-row">
+              <div class="macro-head">
+                <span class="macro-name"><i class="dot dot-f"></i>Жиры</span>
+                <span class="macro-nums"><strong id="fatVal">0</strong> / <span id="fatGoal">70</span> г</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill fill-f" id="fatBar"></div></div>
+            </div>
+
+            <div class="macro-row">
+              <div class="macro-head">
+                <span class="macro-name"><i class="dot dot-c"></i>Углеводы</span>
+                <span class="macro-nums"><strong id="carbVal">0</strong> / <span id="carbGoal">285</span> г</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill fill-c" id="carbBar"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity & Water Card -->
+        <div class="card activity-card">
+          <div class="tracker-block">
+            <div class="tracker-head">
+              <div>
+                <h3>👟 Шаги</h3>
+                <p class="muted"><strong id="stepsVal">0</strong> / <span id="stepsGoalDisplay">10 000</span></p>
+              </div>
+              <span class="badge" id="stepsPercent">0%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill fill-steps" id="stepsBar"></div></div>
+            <div class="quick-btns">
+              <button class="mini-btn" data-steps="1000">+1 000</button>
+              <button class="mini-btn" data-steps="2500">+2 500</button>
+              <button class="mini-btn" data-steps="-1000">-1 000</button>
+              <input type="number" id="stepsManualInput" class="inline-input" placeholder="Ввести..." min="0" step="500" />
+              <button class="mini-btn accent" id="stepsSetBtn">Ок</button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="tracker-block">
+            <div class="tracker-head">
+              <div>
+                <h3>💧 Вода</h3>
+                <p class="muted"><strong id="waterVal">0</strong> / <span id="waterGoalDisplay">2500</span> мл</p>
+              </div>
+              <span class="badge" id="waterPercent">0%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill fill-water" id="waterBar"></div></div>
+            <div class="quick-btns">
+              <button class="mini-btn" data-water="250">+250 мл</button>
+              <button class="mini-btn" data-water="500">+500 мл</button>
+              <button class="mini-btn" data-water="-250">-250 мл</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick Add Bar -->
+      <section class="card quick-add-section">
+        <div class="section-header">
+          <div>
+            <h2>⚡ Быстрое добавление</h2>
+            <p class="muted">Твои любимые блюда в 1 клик или свой продукт</p>
+          </div>
+          <div class="meal-selector-wrap">
+            <label for="quickMealSelect" class="muted">Куда добавить:</label>
+            <select id="quickMealSelect" class="select-input">
+              <option value="breakfast">🌅 Завтрак</option>
+              <option value="lunch">☀️ Обед</option>
+              <option value="dinner">🌙 Ужин</option>
+              <option value="snack">🍎 Перекус</option>
+            </select>
+            <button class="primary-btn" id="openAddModalBtn">+ Свой продукт</button>
+          </div>
+        </div>
+        <div class="quick-chips" id="quickFoodChips"></div>
+      </section>
+
+      <!-- Meals List -->
+      <section class="meals-grid" id="mealsContainer"></section>
+    </main>
+
+    <!-- TAB 2: WORKOUTS -->
+    <main class="tab-content" id="tab-workouts">
+      <section class="card">
+        <div class="section-header">
+          <div>
+            <h2>🏋️ Твои программы тренировок</h2>
+            <p class="muted">Выбери тренировку, отмечай выполненное и записывай рабочие веса для прогрессии</p>
+          </div>
+          <div class="workout-tabs" id="workoutSelector">
+            <button class="pill-btn active" data-workout="A">Тренировка A</button>
+            <button class="pill-btn" data-workout="B">Тренировка B</button>
+            <button class="pill-btn" data-workout="C">Тренировка C</button>
+            <button class="pill-btn" data-workout="holiday">🎄 Резинка</button>
+          </div>
+        </div>
+
+        <div class="workout-meta" id="workoutMeta"></div>
+        <div class="exercise-list" id="exerciseList"></div>
+
+        <div class="workout-footer">
+          <button class="secondary-btn" id="resetWorkoutChecksBtn">Сбросить галочки</button>
+          <button class="primary-btn" id="completeWorkoutBtn">✅ Завершить и сохранить тренировку</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>🗓 История завершённых тренировок</h3>
+        <div class="history-list" id="workoutHistoryList"></div>
+      </section>
+    </main>
+
+    <!-- TAB 3: PROGRESS -->
+    <main class="tab-content" id="tab-progress">
+      <section class="progress-grid">
+        <div class="card">
+          <h2>⚖️ Новый замер</h2>
+          <p class="muted">Лучше замеряться утром натощак 1–2 раза в неделю</p>
+          <form id="measurementForm" class="stack-form">
+            <div class="form-row">
+              <div class="field">
+                <label>Дата</label>
+                <input type="date" id="measDate" required />
+              </div>
+              <div class="field">
+                <label>Вес (кг)</label>
+                <input type="number" id="measWeight" step="0.1" min="30" max="200" placeholder="70.0" required />
+              </div>
+              <div class="field">
+                <label>Талия (см)</label>
+                <input type="number" id="measWaist" step="0.5" min="40" max="150" placeholder="78.0" />
+              </div>
+            </div>
+            <button type="submit" class="primary-btn">Сохранить замер</button>
+          </form>
+
+          <div class="divider"></div>
+          <h3>История замеров</h3>
+          <div class="meas-list" id="measurementsList"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <div>
+              <h2>📊 Динамика за последние 7 дней</h2>
+              <p class="muted">Средние калории, белок и график веса/талии</p>
+            </div>
+          </div>
+          <div class="stats-row" id="weeklyStatsRow"></div>
+          <div class="chart-box">
+            <h4>График веса (кг) и талии (см)</h4>
+            <div id="progressChartContainer" class="svg-chart-wrap"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 4: SETTINGS & FOOD DB -->
+    <main class="tab-content" id="tab-settings">
+      <section class="settings-grid">
+        <!-- Targets Card -->
+        <div class="card">
+          <h2>🎯 Дневные цели</h2>
+          <p class="muted">Регулируй вручную или пересчитай калькулятором</p>
+          <form id="goalsForm" class="stack-form">
+            <div class="form-row two-col">
+              <div class="field">
+                <label>Калории (ккал)</label>
+                <input type="number" id="goalCalories" min="1000" max="6000" step="10" required />
+              </div>
+              <div class="field">
+                <label>Белки (г)</label>
+                <input type="number" id="goalProtein" min="40" max="350" step="1" required />
+              </div>
+              <div class="field">
+                <label>Жиры (г)</label>
+                <input type="number" id="goalFat" min="20" max="200" step="1" required />
+              </div>
+              <div class="field">
+                <label>Углеводы (г)</label>
+                <input type="number" id="goalCarb" min="50" max="700" step="1" required />
+              </div>
+              <div class="field">
+                <label>Шаги в день</label>
+                <input type="number" id="goalSteps" min="1000" max="30000" step="500" required />
+              </div>
+              <div class="field">
+                <label>Вода (мл)</label>
+                <input type="number" id="goalWater" min="500" max="6000" step="100" required />
+              </div>
+            </div>
+            <button type="submit" class="primary-btn">Сохранить цели</button>
+          </form>
+
+          <div class="divider"></div>
+          <h3>🧮 Авто-калькулятор целей</h3>
+          <div class="form-row two-col">
+            <div class="field">
+              <label>Возраст</label>
+              <input type="number" id="calcAge" value="19" />
+            </div>
+            <div class="field">
+              <label>Рост (см)</label>
+              <input type="number" id="calcHeight" value="176" />
+            </div>
+            <div class="field">
+              <label>Вес (кг)</label>
+              <input type="number" id="calcWeight" value="70" step="0.5" />
+            </div>
+            <div class="field">
+              <label>Стратегия</label>
+              <select id="calcGoalType" class="select-input">
+                <option value="recomp" selected>Рекомпозиция (-250 ккал)</option>
+                <option value="cut">Сушка (-450 ккал)</option>
+                <option value="maintain">Поддержание (0 ккал)</option>
+                <option value="bulk">Чистый набор (+250 ккал)</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" class="secondary-btn" id="runCalcBtn" style="margin-top: 12px;">Пересчитать и подставить</button>
+
+          <div class="divider"></div>
+          <h3>💾 Резервная копия данных</h3>
+          <div class="backup-actions">
+            <button class="secondary-btn" id="exportDataBtn">⬇️ Скачать JSON</button>
+            <label class="secondary-btn file-label">
+              ⬆️ Загрузить JSON
+              <input type="file" id="importDataInput" accept=".json" hidden />
+            </label>
+          </div>
+        </div>
+
+        <!-- Food Database Card -->
+        <div class="card">
+          <div class="section-header">
+            <div>
+              <h2>📚 Моя база блюд</h2>
+              <p class="muted">Добавляй свои частые блюда — они появятся в «Быстром добавлении»</p>
+            </div>
+          </div>
+          <form id="addPresetForm" class="stack-form">
+            <div class="field">
+              <label>Название блюда / порции</label>
+              <input type="text" id="presetName" placeholder="Например: Творог 5% (180 г)" required />
+            </div>
+            <div class="form-row four-col">
+              <div class="field">
+                <label>Ккал</label>
+                <input type="number" id="presetKcal" min="0" required />
+              </div>
+              <div class="field">
+                <label>Белки (г)</label>
+                <input type="number" id="presetP" min="0" step="0.1" required />
+              </div>
+              <div class="field">
+                <label>Жиры (г)</label>
+                <input type="number" id="presetF" min="0" step="0.1" required />
+              </div>
+              <div class="field">
+                <label>Углеводы (г)</label>
+                <input type="number" id="presetC" min="0" step="0.1" required />
+              </div>
+            </div>
+            <button type="submit" class="primary-btn">+ Добавить в базу</button>
+          </form>
+
+          <div class="divider"></div>
+          <div class="preset-list" id="presetFoodList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: Custom Food Entry -->
+  <div class="modal-backdrop" id="addFoodModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Добавить продукт в дневник</h3>
+        <button class="icon-btn" id="closeAddModalBtn">✕</button>
+      </div>
+      <form id="customFoodForm" class="stack-form">
+        <div class="form-row two-col">
+          <div class="field">
+            <label>Приём пищи</label>
+            <select id="modalMealSelect" class="select-input">
+              <option value="breakfast">🌅 Завтрак</option>
+              <option value="lunch">☀️ Обед</option>
+              <option value="dinner">🌙 Ужин</option>
+              <option value="snack">🍎 Перекус</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Множитель порции (например 0.5 или 1.5)</label>
+            <input type="number" id="modalMultiplier" value="1" min="0.1" max="10" step="0.1" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Название</label>
+          <input type="text" id="modalFoodName" placeholder="Например: Омлет из 3 яиц" required />
+        </div>
+        <div class="form-row four-col">
+          <div class="field">
+            <label>Ккал</label>
+            <input type="number" id="modalKcal" min="0" required />
+          </div>
+          <div class="field">
+            <label>Белки (г)</label>
+            <input type="number" id="modalP" min="0" step="0.1" value="0" required />
+          </div>
+          <div class="field">
+            <label>Жиры (г)</label>
+            <input type="number" id="modalF" min="0" step="0.1" value="0" required />
+          </div>
+          <div class="field">
+            <label>Углеводы (г)</label>
+            <input type="number" id="modalC" min="0" step="0.1" value="0" required />
+          </div>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="modalSaveToDb" />
+          <span>Также сохранить в «Мою базу блюд» для быстрого доступа</span>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="secondary-btn" id="cancelModalBtn">Отмена</button>
+          <button type="submit" class="primary-btn">Добавить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
